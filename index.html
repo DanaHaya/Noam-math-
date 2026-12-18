@@ -1,0 +1,1488 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>מסע המתמטיקה של נועם – הכנה למבחן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Varela+Round&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --ink:#16324f;
+    --ink-soft:#3d5a76;
+    --card:#ffffff;
+    --line:#d7e6f5;
+    --good:#15803d;
+    --good-bg:#e7f8ec;
+    --bad:#c2410c;
+    --bad-bg:#fff1e8;
+    --accent:#2563eb;
+    --accent-soft:#e3eefe;
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    font-family:"Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    overflow-x:hidden;
+  }
+  button{ font-family:inherit; cursor:pointer; }
+  button:focus-visible, input:focus-visible{ outline:3px solid #f59e0b; outline-offset:2px; }
+
+  /* ---------- scenery, like Noam's other sites ---------- */
+  .scene{ position:fixed; inset:0; z-index:-1; overflow:hidden;
+    background:linear-gradient(#7ec8f2 0%, #b8e4fb 52%, #d8f3fd 58%, #8fd45e 58.2%, #63b93c 100%); }
+  .scene .hill{ position:absolute; left:-15%; right:35%; top:52%; height:22%;
+    background:#7cc94f; border-radius:50% 50% 0 0 / 100% 100% 0 0; }
+  .scene .pond{ position:absolute; left:-6%; bottom:-7%; width:38%; height:24%;
+    background:radial-gradient(ellipse at 40% 35%, #6fc7f2, #2f8fd0 70%);
+    border-radius:50%; }
+  .scene .deco{ position:absolute; line-height:1; user-select:none; }
+  .sun{ top:2.5%; right:3.5%; font-size:74px; animation:spin 46s linear infinite; }
+  .cloud1{ top:6%; left:12%; font-size:56px; animation:drift 26s ease-in-out infinite alternate; }
+  .cloud2{ top:15%; left:52%; font-size:42px; animation:drift 32s ease-in-out infinite alternate-reverse; }
+  .cloud3{ top:4%; left:72%; font-size:36px; animation:drift 22s ease-in-out infinite alternate; }
+  .tree1{ bottom:26%; left:2.5%; font-size:96px; }
+  .tree2{ bottom:28%; right:2%; font-size:82px; }
+  .flower1{ bottom:6%; right:14%; font-size:34px; }
+  .flower2{ bottom:13%; right:5%; font-size:28px; }
+  .flower3{ bottom:4%; left:38%; font-size:30px; }
+  .frog{ bottom:5%; left:9%; font-size:36px; }
+  .bee{ top:30%; left:6%; font-size:30px; animation:bob 3.2s ease-in-out infinite; }
+  .butterfly{ top:36%; right:7%; font-size:30px; animation:bob 4s ease-in-out infinite reverse; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  @keyframes drift{ from{ transform:translateX(-16px);} to{ transform:translateX(26px);} }
+  @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-12px);} }
+  @media (max-width:640px){
+    .sun{ font-size:54px; } .tree1,.tree2{ font-size:62px; bottom:auto; top:46%; }
+    .cloud2{ display:none; } .bee,.butterfly{ display:none; }
+    .scene .pond{ width:56%; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .scene .deco{ animation:none !important; }
+    *{ transition:none !important; }
+  }
+
+  .wrap{ max-width:1160px; margin:0 auto; padding:30px 18px 70px; }
+  [hidden]{ display:none !important; }
+
+  /* ---------- home ---------- */
+  .hero{ text-align:center; padding-top:8px; }
+  .hero h1{
+    font-family:"Varela Round","Rubik",sans-serif;
+    font-size:clamp(1.9rem, 5.6vw, 3.4rem);
+    line-height:1.2; margin:0 0 14px; color:#0f3560;
+    text-shadow:0 2px 0 rgba(255,255,255,.75);
+  }
+  .hero .cheer{
+    display:inline-block; background:rgba(255,255,255,.94); color:var(--ink);
+    font-size:clamp(1.02rem,2.6vw,1.22rem); font-weight:700;
+    padding:10px 22px; border-radius:999px; box-shadow:0 6px 18px rgba(15,53,96,.16);
+  }
+  .hero .pick{ margin:20px 0 0; font-size:1.12rem; font-weight:700; color:#14507e;
+    text-shadow:0 1px 0 rgba(255,255,255,.7); }
+
+  .wallet{
+    margin:22px auto 0; max-width:600px; background:rgba(255,255,255,.97);
+    border:3px solid #fbbf24; border-radius:26px; padding:16px 22px;
+    box-shadow:0 12px 26px rgba(15,53,96,.18);
+  }
+  .wallet-top{ display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; }
+  .wallet-coins{ font-family:"Varela Round","Rubik",sans-serif; font-size:1.75rem;
+    line-height:1.2; color:#92400e; white-space:nowrap; }
+  .wallet-progress{ background:#e3eefe; color:#1e40af; font-weight:800; font-size:.98rem;
+    padding:7px 16px; border-radius:999px; white-space:nowrap; }
+  .wallet-rule{ margin:9px 0 0; color:var(--ink-soft); font-weight:700;
+    font-size:.98rem; line-height:1.55; }
+
+  .map{ position:relative; margin-top:34px; }
+  .map::before{
+    content:""; position:absolute; top:64px; right:6%; left:6%;
+    border-top:5px dashed rgba(255,255,255,.9); border-radius:50%;
+  }
+  .worlds{ position:relative; display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+  .world-card{
+    --accent:#2563eb; --accent-soft:#e3eefe;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    background:var(--card); border:4px solid #fff; border-radius:30px;
+    padding:22px 18px 20px; min-height:100%;
+    box-shadow:0 14px 30px rgba(15,53,96,.20);
+    transition:transform .18s ease, box-shadow .18s ease;
+    color:var(--ink);
+  }
+  .world-card:hover{ transform:translateY(-6px); box-shadow:0 20px 36px rgba(15,53,96,.26); }
+  .world-card:active{ transform:translateY(-2px) scale(.99); }
+  .stage-badge{ background:var(--accent); color:#fff; font-weight:800; font-size:1rem;
+    padding:7px 20px; border-radius:999px; margin-bottom:16px; white-space:nowrap;
+    box-shadow:0 4px 0 rgba(15,53,96,.20); }
+  .stage-stars{ font-size:1.3rem; letter-spacing:3px; line-height:1.2; }
+  .lock-pill{ background:#e2e8f0; color:#334155; font-weight:800; font-size:1.02rem;
+    padding:8px 20px; border-radius:999px; }
+  .lock-hint{ font-size:.98rem; font-weight:700; color:#475569; line-height:1.45; }
+  .world-card.locked{
+    background:#eef2f7; cursor:not-allowed;
+    box-shadow:0 8px 18px rgba(15,53,96,.13);
+  }
+  .world-card.locked:hover, .world-card.locked:active{
+    transform:none; box-shadow:0 8px 18px rgba(15,53,96,.13);
+  }
+  .world-card.locked .stage-badge{ background:#64748b; box-shadow:none; }
+  .world-card.locked .world-emoji{
+    filter:grayscale(1); opacity:.6; background:#e2e8f0; border-color:#94a3b8;
+  }
+  .world-card.locked .world-name{ color:#475569; }
+  .world-card.locked .world-desc{ color:#5b6b7f; }
+  .worlds .world-card:nth-child(2), .worlds .world-card:nth-child(4){ margin-top:34px; }
+  .world-emoji{
+    width:104px; height:104px; border-radius:50%; background:var(--accent-soft);
+    border:4px solid var(--accent);
+    display:flex; align-items:center; justify-content:center; font-size:56px; line-height:1;
+    margin-bottom:14px; flex:none;
+  }
+  .world-name{ font-family:"Varela Round","Rubik",sans-serif; font-size:1.55rem; line-height:1.2; }
+  .world-desc{ margin-top:8px; font-size:1.02rem; line-height:1.5; color:var(--ink-soft); }
+  .world-meta{ margin-top:auto; padding-top:16px; display:flex; flex-direction:column; align-items:center; gap:9px; }
+  .count-pill{ background:var(--accent-soft); color:var(--accent); font-weight:800;
+    font-size:.95rem; padding:5px 14px; border-radius:999px; }
+  .done-pill{ background:#fef3c7; color:#92400e; font-weight:800; font-size:.95rem;
+    padding:5px 14px; border-radius:999px; }
+  .start-pill{ background:var(--accent); color:#fff; font-weight:800; font-size:1.08rem;
+    padding:11px 26px; border-radius:999px; box-shadow:0 6px 0 rgba(15,53,96,.22); }
+
+  .tips{
+    margin:52px auto 0; max-width:820px; background:rgba(255,255,255,.96);
+    border-radius:26px; padding:22px 26px; box-shadow:0 12px 26px rgba(15,53,96,.18);
+  }
+  .tips h2{ font-family:"Varela Round","Rubik",sans-serif; margin:0 0 12px; font-size:1.35rem; }
+  .tips ul{ margin:0; padding:0; list-style:none; display:grid; gap:9px;
+    grid-template-columns:repeat(3,1fr); }
+  .tips li{ font-size:1.02rem; line-height:1.5; background:#f2f8ff; border-radius:16px; padding:12px 14px; }
+  .tips li b{ display:block; margin-bottom:2px; }
+
+  .reset-row{ text-align:center; margin-top:30px; }
+  .reset-btn{ border:0; background:rgba(255,255,255,.92); color:#475569; font-weight:700;
+    font-size:.98rem; padding:10px 20px; border-radius:999px; min-height:44px;
+    box-shadow:0 4px 12px rgba(15,53,96,.12); }
+  .reset-btn:hover{ background:#fff; color:var(--ink); }
+  .reset-confirm{ max-width:480px; margin:14px auto 0; background:#fff; border-radius:22px;
+    padding:20px; box-shadow:0 12px 26px rgba(15,53,96,.20); }
+  .reset-confirm p{ margin:0 0 16px; font-size:1.08rem; font-weight:700; line-height:1.55; }
+  .reset-actions{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .reset-yes{ border:0; background:#dc2626; color:#fff; font-weight:800; font-size:1.02rem;
+    padding:11px 24px; border-radius:999px; min-height:48px; }
+  .reset-no{ border:3px solid var(--line); background:#f6faff; color:var(--ink);
+    font-weight:800; font-size:1.02rem; padding:11px 24px; border-radius:999px; min-height:48px; }
+
+  @media (max-width:980px){
+    .worlds{ grid-template-columns:repeat(2,1fr); }
+    .worlds .world-card:nth-child(2), .worlds .world-card:nth-child(4){ margin-top:0; }
+    .map::before{ display:none; }
+  }
+  @media (max-width:640px){
+    .wrap{ padding:20px 14px 56px; }
+    .worlds{ grid-template-columns:1fr; gap:14px; }
+    .world-card{
+      display:grid; grid-template-columns:88px 1fr; column-gap:16px;
+      align-items:center; text-align:right; padding:16px; border-radius:26px;
+    }
+    .world-emoji{ width:88px; height:88px; font-size:46px; margin:0;
+      grid-column:1; grid-row:1 / span 4; }
+    .stage-badge{ grid-column:2; grid-row:1; justify-self:start; margin:0 0 7px;
+      padding:5px 16px; font-size:.95rem; }
+    .world-name{ grid-column:2; grid-row:2; }
+    .world-desc{ grid-column:2; grid-row:3; margin-top:4px; font-size:.98rem; }
+    .world-meta{ grid-column:2; grid-row:4; margin:0; padding-top:10px;
+      flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:flex-start; }
+    .lock-hint{ flex-basis:100%; }
+    .start-pill{ padding:8px 20px; font-size:1rem; }
+    .tips ul{ grid-template-columns:1fr; }
+    .tips{ margin-top:34px; padding:18px; }
+  }
+
+  /* ---------- quiz ---------- */
+  .quiz-wrap{ max-width:780px; margin:0 auto; }
+  .quiz-top{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    background:rgba(255,255,255,.96); border-radius:999px; padding:8px 10px;
+    box-shadow:0 8px 20px rgba(15,53,96,.16); margin-bottom:16px;
+  }
+  .back-btn{
+    border:0; background:#e8f2fc; color:var(--ink); font-weight:800; font-size:1rem;
+    padding:10px 18px; border-radius:999px; min-height:44px;
+  }
+  .back-btn:hover{ background:#d8e9fa; }
+  .quiz-title{ font-family:"Varela Round","Rubik",sans-serif; font-size:1.22rem; }
+  .coins-pill{ margin-inline-start:auto; background:#fde68a; color:#78350f; font-weight:800;
+    padding:8px 16px; border-radius:999px; font-size:1.08rem; white-space:nowrap;
+    border:2px solid #f59e0b; }
+  .coins-pill.pulse{ animation:pillPulse .5s ease; }
+  @keyframes pillPulse{ 0%{ transform:scale(1); } 45%{ transform:scale(1.22); } 100%{ transform:scale(1); } }
+  .stars-pill{ background:#fef3c7; color:#92400e; font-weight:800;
+    padding:8px 16px; border-radius:999px; font-size:1.05rem; white-space:nowrap; }
+  .progress-row{ display:flex; align-items:center; gap:12px; margin:0 6px 14px; }
+  .progress-label{ font-weight:800; color:#0f3560; background:rgba(255,255,255,.92);
+    padding:5px 14px; border-radius:999px; white-space:nowrap; font-size:.98rem; }
+  .progress{ flex:1; height:16px; background:rgba(255,255,255,.85); border-radius:999px;
+    overflow:hidden; box-shadow:inset 0 1px 4px rgba(15,53,96,.18); }
+  .progress-fill{ height:100%; width:0; border-radius:999px;
+    background:linear-gradient(90deg,#f59e0b,#fbbf24); transition:width .35s ease; }
+
+  .q-card{
+    background:var(--card); border-radius:32px; padding:clamp(20px,4.5vw,36px);
+    box-shadow:0 18px 40px rgba(15,53,96,.24);
+  }
+  .topic-pill{ display:inline-block; background:var(--accent-soft); color:var(--accent);
+    font-weight:800; font-size:.95rem; padding:6px 16px; border-radius:999px; margin-bottom:16px; }
+  .q-text{ font-size:clamp(1.28rem,3.6vw,1.65rem); line-height:1.55; font-weight:700; margin:0; }
+  .math{ unicode-bidi:isolate; font-weight:800; }
+  .eq{
+    display:block; text-align:center; direction:ltr; unicode-bidi:isolate;
+    font-size:clamp(1.7rem,6vw,2.4rem); font-weight:800; letter-spacing:.5px;
+    margin:18px 0 4px; color:#0f3560;
+  }
+  .frac{
+    display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle;
+    margin:0 4px; line-height:1.12; font-weight:800; font-size:.92em;
+  }
+  .frac > span:first-child{ border-bottom:2.5px solid currentColor; padding:0 7px; }
+  .frac > span:last-child{ padding:0 7px; }
+
+  .visual{ display:flex; justify-content:center; margin:20px 0 4px; }
+  .visual svg{ width:100%; max-width:380px; height:auto; }
+  .cakes{ display:flex; gap:18px; justify-content:center; flex-wrap:wrap; }
+  .cakes figure{ margin:0; text-align:center; }
+  .cakes svg{ width:170px; max-width:42vw; }
+  .cakes figcaption{ font-weight:800; font-size:1.1rem; margin-top:2px; }
+
+  .options{ display:grid; gap:12px; margin-top:24px; }
+  .options.visual-options{ grid-template-columns:repeat(2,1fr); }
+  .option{
+    text-align:right; background:#f6faff; color:var(--ink);
+    border:3px solid var(--line); border-radius:20px;
+    padding:15px 18px; font-size:1.18rem; font-weight:700; line-height:1.45;
+    min-height:60px; transition:border-color .15s ease, background .15s ease, transform .12s ease;
+  }
+  .options.visual-options .option{ display:flex; align-items:center; justify-content:center; padding:14px 10px; }
+  .option svg{ width:100%; max-width:220px; height:auto; }
+  .option:hover:not(:disabled){ border-color:var(--accent); background:var(--accent-soft); transform:translateY(-2px); }
+  .option:disabled{ cursor:default; opacity:.92; }
+  .option.correct{ background:var(--good-bg); border-color:var(--good); color:#14532d; }
+  .option.wrong{ background:var(--bad-bg); border-color:#ea580c; color:#7c2d12; }
+  .option .mark{ font-weight:800; }
+
+  .answer-row{ display:flex; gap:12px; margin-top:24px; }
+  .answer-input{
+    flex:1; min-width:0; font-family:inherit; font-size:1.7rem; font-weight:800;
+    text-align:center; direction:ltr; color:var(--ink);
+    border:3px solid var(--line); border-radius:20px; padding:12px 14px; background:#f6faff;
+    min-height:64px;
+  }
+  .answer-input:focus{ border-color:var(--accent); background:#fff; }
+  .answer-input.correct{ border-color:var(--good); background:var(--good-bg); }
+  .answer-input.wrong{ border-color:#ea580c; background:var(--bad-bg); }
+  .check-btn, .next-btn, .big-btn{
+    border:0; background:var(--accent); color:#fff; font-weight:800; font-size:1.18rem;
+    padding:13px 30px; border-radius:999px; min-height:60px;
+    box-shadow:0 6px 0 rgba(15,53,96,.25); transition:transform .12s ease;
+    white-space:nowrap;
+  }
+  .check-btn:hover, .next-btn:hover, .big-btn:hover{ transform:translateY(-2px); }
+  .check-btn:active, .next-btn:active, .big-btn:active{ transform:translateY(2px); box-shadow:0 3px 0 rgba(15,53,96,.25); }
+  .nudge{ margin:12px 4px 0; font-weight:700; color:var(--bad); font-size:1.05rem; }
+  @media (max-width:480px){
+    .answer-row{ flex-direction:column; }
+    .check-btn{ width:100%; }
+    .options.visual-options{ grid-template-columns:repeat(2,1fr); gap:10px; }
+  }
+
+  .feedback{ margin-top:22px; border-radius:22px; padding:18px 20px; }
+  .feedback.good{ background:var(--good-bg); border:3px solid #86d69c; }
+  .feedback.bad{ background:#fff7ed; border:3px solid #fdba74; }
+  .feedback h3{ margin:0 0 6px; font-family:"Varela Round","Rubik",sans-serif; font-size:1.4rem; }
+  .feedback.good h3{ color:#14532d; }
+  .feedback.bad h3{ color:#9a3412; }
+  .feedback p{ margin:0; font-size:1.13rem; line-height:1.65; }
+  .feedback .right-answer{ font-weight:800; margin-bottom:4px; }
+  .coin-reward{
+    display:inline-flex; align-items:center; gap:8px; margin:0 0 12px;
+    background:#fde68a; border:3px solid #f59e0b; color:#78350f;
+    font-weight:800; font-size:1.18rem; padding:7px 20px; border-radius:999px;
+    animation:coinPop .5s ease both;
+  }
+  .coin-reward .coin-icon{ font-size:1.45rem; line-height:1; display:inline-block;
+    animation:coinSpin .65s ease; }
+  @keyframes coinPop{
+    0%{ transform:scale(.55) translateY(10px); opacity:0; }
+    60%{ transform:scale(1.14) translateY(-2px); opacity:1; }
+    100%{ transform:scale(1) translateY(0); opacity:1; }
+  }
+  @keyframes coinSpin{ from{ transform:rotateY(0); } to{ transform:rotateY(360deg); } }
+  .feedback .coin-note{ font-weight:700; color:#92400e; margin-bottom:8px; font-size:1.05rem; }
+  @media (prefers-reduced-motion: reduce){
+    .coin-reward, .coin-reward .coin-icon, .coins-pill.pulse{ animation:none !important; }
+  }
+  .next-row{ display:flex; justify-content:center; margin-top:20px; }
+  .next-btn{ background:#16a34a; font-size:1.22rem; padding:14px 38px; }
+
+  /* ---------- results ---------- */
+  .results-card{ text-align:center; }
+  .results-emoji{ font-size:84px; line-height:1.1; }
+  .results-card h2{ font-family:"Varela Round","Rubik",sans-serif;
+    font-size:clamp(1.7rem,5vw,2.4rem); margin:8px 0 6px; }
+  .big-stars{ font-size:52px; letter-spacing:6px; line-height:1.2; }
+  .score-line{ font-size:1.45rem; font-weight:800; margin:10px 0 4px; }
+  .results-msg{ font-size:1.15rem; line-height:1.6; color:var(--ink-soft); margin:0 auto; max-width:520px; }
+  .coins-summary{ margin:20px auto 0; max-width:540px; background:#fffbeb;
+    border:3px solid #fcd34d; border-radius:22px; padding:15px 20px;
+    font-weight:800; color:#92400e; font-size:1.12rem; line-height:1.65; }
+  .unlock-banner{ margin:14px auto 0; max-width:540px; background:var(--accent-soft);
+    border:3px solid var(--accent); border-radius:22px; padding:14px 20px;
+    font-family:"Varela Round","Rubik",sans-serif; font-size:1.28rem; line-height:1.45; color:var(--ink); }
+  .results-actions{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:26px; }
+  .ghost-btn{
+    border:3px solid var(--line); background:#f6faff; color:var(--ink); font-weight:800;
+    font-size:1.12rem; padding:12px 28px; border-radius:999px; min-height:60px;
+  }
+  .ghost-btn:hover{ border-color:var(--accent); }
+  .review{ text-align:right; margin-top:30px; background:#f7faff; border:3px solid var(--line);
+    border-radius:22px; padding:18px 20px; }
+  .review h3{ margin:0 0 12px; font-family:"Varela Round","Rubik",sans-serif; font-size:1.25rem; }
+  .review ul{ margin:0; padding:0; list-style:none; display:grid; gap:12px; }
+  .review li{ font-size:1.05rem; line-height:1.6; border-bottom:2px dashed var(--line); padding-bottom:12px; }
+  .review li:last-child{ border-bottom:0; padding-bottom:0; }
+  .review .r-topic{ font-weight:800; color:var(--accent); }
+  .review .r-answer{ font-weight:800; color:var(--good); }
+
+  .confetti{ position:fixed; inset:0; pointer-events:none; z-index:50; overflow:hidden; }
+  .confetti i{ position:absolute; top:-24px; width:12px; height:18px; border-radius:3px;
+    animation:fall linear forwards; }
+  @keyframes fall{
+    to{ transform:translateY(112vh) rotate(720deg); opacity:.85; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <div class="hill"></div>
+  <div class="pond"></div>
+  <span class="deco sun">🌞</span>
+  <span class="deco cloud1">☁️</span>
+  <span class="deco cloud2">☁️</span>
+  <span class="deco cloud3">☁️</span>
+  <span class="deco tree1">🌳</span>
+  <span class="deco tree2">🌳</span>
+  <span class="deco bee">🐝</span>
+  <span class="deco butterfly">🦋</span>
+  <span class="deco flower1">🌻</span>
+  <span class="deco flower2">🌷</span>
+  <span class="deco flower3">🌼</span>
+  <span class="deco frog">🐸</span>
+</div>
+
+<main class="wrap">
+
+  <!-- ======= HOME ======= -->
+  <section id="home">
+    <div class="hero">
+      <h1>🧮 מסע המתמטיקה של נועם<br />הכנה למבחן</h1>
+      <span class="cheer">המבחן ביום שני — עוד קצת תרגול ואתה מוכן! 💪</span>
+      <div class="wallet" id="wallet" aria-live="polite"></div>
+      <p class="pick">👇 בחר שלב פתוח — כל שלב שתסיים יפתח את השלב הבא</p>
+    </div>
+
+    <div class="map">
+      <div class="worlds" id="worlds"></div>
+    </div>
+
+    <div class="tips">
+      <h2>🎒 טיפים של אלופים למבחן</h2>
+      <ul>
+        <li><b>👀 קוראים לאט</b>קוראים את ההוראות עד הסוף לפני שפותרים.</li>
+        <li><b>✏️ מראים דרך</b>בבעיות מילוליות כותבים תרגיל ותשובה מילולית.</li>
+        <li><b>🔍 בודקים בסוף</b>עוברים שוב על התשובות ובודקים שלא פספסנו כלום.</li>
+      </ul>
+    </div>
+
+    <div class="reset-row">
+      <button type="button" class="reset-btn" id="resetBtn">↺ התחל מחדש</button>
+      <div class="reset-confirm" id="resetConfirm" hidden>
+        <p>בטוח? כל המטבעות, הכוכבים והשלבים שנפתחו יתאפסו, ונתחיל מהשלב הראשון.</p>
+        <div class="reset-actions">
+          <button type="button" class="reset-yes" id="resetYes">כן, להתחיל מחדש</button>
+          <button type="button" class="reset-no" id="resetNo">ביטול</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= QUIZ ======= -->
+  <section id="quiz" class="quiz-wrap" hidden>
+    <div class="quiz-top">
+      <button type="button" class="back-btn" id="backBtn">🗺️ למפה</button>
+      <span class="quiz-title" id="quizTitle"></span>
+      <span class="coins-pill" id="coinsPill" aria-label="מטבעות">🪙 0</span>
+      <span class="stars-pill" id="starsPill">⭐ 0</span>
+    </div>
+    <div class="progress-row">
+      <span class="progress-label" id="progressLabel"></span>
+      <div class="progress" role="progressbar" id="progressBar" aria-label="התקדמות">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+    <div class="q-card" id="qCard"></div>
+  </section>
+
+  <!-- ======= RESULTS ======= -->
+  <section id="results" class="quiz-wrap" hidden>
+    <div class="q-card results-card" id="resultsCard"></div>
+  </section>
+
+</main>
+
+<script>
+"use strict";
+
+/* ================= helpers for math + drawings ================= */
+
+function F(n, d){ /* a proper stacked fraction */
+  return '<span class="frac" dir="ltr"><span>' + n + '</span><span>' + d + '</span></span>';
+}
+function M(s){ return '<span class="math" dir="ltr">' + s + '</span>'; }
+function EQ(s){ return '<span class="eq">' + s + '</span>'; }
+
+var INK = "#16324f";
+
+function barSVG(parts, colored, color){
+  var w = 320, x0 = 10, y = 15, h = 62, cell = w / parts, s = "";
+  for (var i = 0; i < parts; i++){
+    s += '<rect x="' + (x0 + i * cell) + '" y="' + y + '" width="' + cell + '" height="' + h +
+         '" fill="' + (i < colored ? color : "#ffffff") + '" stroke="' + INK + '" stroke-width="3"/>';
+  }
+  return '<svg viewBox="0 0 340 92" role="img" aria-label="מלבן מחולק לחלקים שווים, חלקם צבועים">' + s + '</svg>';
+}
+
+function gridSVG(cols, rows, colored, color){
+  var cell = 74, w = cols * cell, h = rows * cell, x0 = (340 - w) / 2, s = "", n = 0;
+  for (var r = 0; r < rows; r++){
+    for (var c = 0; c < cols; c++){
+      s += '<rect x="' + (x0 + c * cell) + '" y="' + (10 + r * cell) + '" width="' + cell + '" height="' + cell +
+           '" fill="' + (n < colored ? color : "#ffffff") + '" stroke="' + INK + '" stroke-width="3"/>';
+      n++;
+    }
+  }
+  return '<svg viewBox="0 0 340 ' + (h + 20) + '" role="img" aria-label="צורה מחולקת לחלקים שווים, חלקם צבועים">' + s + '</svg>';
+}
+
+function circleSVG(parts, colored, color){
+  var cx = 160, cy = 96, r = 80, s = "";
+  for (var i = 0; i < parts; i++){
+    var a1 = (-90 + i * 360 / parts) * Math.PI / 180;
+    var a2 = (-90 + (i + 1) * 360 / parts) * Math.PI / 180;
+    var x1 = (cx + r * Math.cos(a1)).toFixed(1), y1 = (cy + r * Math.sin(a1)).toFixed(1);
+    var x2 = (cx + r * Math.cos(a2)).toFixed(1), y2 = (cy + r * Math.sin(a2)).toFixed(1);
+    s += '<path d="M' + cx + ' ' + cy + ' L' + x1 + ' ' + y1 + ' A' + r + ' ' + r + ' 0 0 1 ' + x2 + ' ' + y2 +
+         ' Z" fill="' + (i < colored ? color : "#ffffff") + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+  }
+  return '<svg viewBox="0 0 320 192" role="img" aria-label="עיגול מחולק לחלקים שווים, חלקם צבועים">' + s + '</svg>';
+}
+
+function triangleFracSVG(color){
+  /* big triangle split by its midlines into 4 congruent triangles, 3 colored */
+  var tris = [
+    ["170,18 108,100 232,100", true],    /* top */
+    ["46,182 108,100 170,182", true],    /* bottom left */
+    ["108,100 232,100 170,182", true],   /* middle */
+    ["294,182 232,100 170,182", false]   /* bottom right */
+  ];
+  var s = "";
+  tris.forEach(function(t){
+    s += '<polygon points="' + t[0] + '" fill="' + (t[1] ? color : "#ffffff") +
+         '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+  });
+  return '<svg viewBox="0 0 340 200" role="img" aria-label="משולש מחולק לארבעה משולשים שווים, חלקם צבועים">' + s + '</svg>';
+}
+
+function unequalSVG(color){
+  var widths = [170, 80, 70], x = 10, s = "";
+  widths.forEach(function(w, i){
+    s += '<rect x="' + x + '" y="15" width="' + w + '" height="62" fill="' +
+         (i === 0 ? color : "#ffffff") + '" stroke="' + INK + '" stroke-width="3"/>';
+    x += w;
+  });
+  return '<svg viewBox="0 0 340 92" role="img" aria-label="מלבן מחולק לשלושה חלקים לא שווים, חלק אחד צבוע">' + s + '</svg>';
+}
+
+function angleSVG(kind, color){
+  var rays = "", arc = "", vx, vy;
+  if (kind === "acute"){
+    vx = 70; vy = 168;
+    rays = '<line x1="70" y1="168" x2="305" y2="168"/><line x1="70" y1="168" x2="228" y2="36"/>';
+    arc = '<path d="M130 168 A60 60 0 0 0 116 129" fill="none" stroke="' + color + '" stroke-width="4"/>';
+  } else if (kind === "right"){
+    vx = 95; vy = 178;
+    rays = '<line x1="95" y1="178" x2="305" y2="178"/><line x1="95" y1="178" x2="95" y2="28"/>';
+    arc = '<path d="M95 140 L133 140 L133 178" fill="none" stroke="' + color + '" stroke-width="4"/>';
+  } else { /* obtuse, 130 degrees */
+    vx = 175; vy = 178;
+    rays = '<line x1="175" y1="178" x2="320" y2="178"/><line x1="175" y1="178" x2="62" y2="43"/>';
+    arc = '<path d="M235 178 A60 60 0 0 0 136 132" fill="none" stroke="' + color + '" stroke-width="4"/>';
+  }
+  return '<svg viewBox="0 0 340 205" role="img" aria-label="ציור של זווית">' +
+    '<g stroke="' + INK + '" stroke-width="5" stroke-linecap="round">' + rays + '</g>' + arc +
+    '<circle cx="' + vx + '" cy="' + vy + '" r="7" fill="' + color + '"/></svg>';
+}
+
+function squareDiagSVG(both, color){
+  var s = '<rect x="95" y="18" width="160" height="160" fill="#f3efff" stroke="' + INK + '" stroke-width="4"/>';
+  s += '<line x1="95" y1="18" x2="255" y2="178" stroke="' + color + '" stroke-width="5" stroke-linecap="round"/>';
+  if (both) s += '<line x1="255" y1="18" x2="95" y2="178" stroke="' + color + '" stroke-width="5" stroke-linecap="round"/>';
+  [[95,18],[255,18],[255,178],[95,178]].forEach(function(p){
+    s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="' + INK + '"/>';
+  });
+  return '<svg viewBox="0 0 350 196" role="img" aria-label="ריבוע עם אלכסונים">' + s + '</svg>';
+}
+
+function rectangleSVG(kind){
+  var s = "";
+  if (kind === "parallel"){
+    s += '<rect x="55" y="38" width="240" height="130" fill="#f3efff"/>';
+    s += '<g stroke-linecap="round" stroke-width="8">' +
+         '<line x1="55" y1="38" x2="295" y2="38" stroke="#2563eb"/>' +
+         '<line x1="55" y1="168" x2="295" y2="168" stroke="#2563eb"/>' +
+         '<line x1="55" y1="38" x2="55" y2="168" stroke="#f97316"/>' +
+         '<line x1="295" y1="38" x2="295" y2="168" stroke="#f97316"/></g>';
+    /* matching arrow marks on each parallel pair */
+    s += '<g fill="none" stroke-width="4" stroke-linecap="round">' +
+         '<path d="M165 28 L180 38 L165 48" stroke="#2563eb"/>' +
+         '<path d="M165 158 L180 168 L165 178" stroke="#2563eb"/>' +
+         '<path d="M44 115 L55 100 L66 115" stroke="#f97316"/>' +
+         '<path d="M284 115 L295 100 L306 115" stroke="#f97316"/></g>';
+  } else { /* diagonals */
+    s += '<rect x="55" y="38" width="240" height="130" fill="#fff4e5" stroke="' + INK + '" stroke-width="4"/>';
+    s += '<line x1="55" y1="38" x2="295" y2="168" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>';
+    s += '<line x1="295" y1="38" x2="55" y2="168" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>';
+  }
+  return '<svg viewBox="0 0 350 206" role="img" aria-label="מלבן">' + s + '</svg>';
+}
+
+function trapezoidSVG(){
+  var s = '<polygon points="105,42 245,42 305,172 45,172" fill="#f3efff" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>';
+  s += '<g stroke="#dc2626" stroke-width="8" stroke-linecap="round">' +
+       '<line x1="105" y1="42" x2="245" y2="42"/><line x1="45" y1="172" x2="305" y2="172"/></g>';
+  s += '<g fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round">' +
+       '<path d="M166 32 L180 42 L166 52"/><path d="M166 162 L180 172 L166 182"/></g>';
+  return '<svg viewBox="0 0 350 205" role="img" aria-label="טרפז ששתי צלעותיו האופקיות צבועות באדום">' + s + '</svg>';
+}
+
+function triangleSVG(kind, color){
+  var pts, extra = "";
+  if (kind === "equilateral"){
+    pts = "175,24 66,188 284,188";
+    extra = '<g stroke="' + color + '" stroke-width="5" stroke-linecap="round">' +
+      '<line x1="112" y1="99" x2="129" y2="113"/>' +
+      '<line x1="238" y1="99" x2="221" y2="113"/>' +
+      '<line x1="175" y1="177" x2="175" y2="199"/></g>';
+  } else if (kind === "right"){
+    pts = "82,28 82,182 300,182";
+    extra = '<path d="M82 148 L116 148 L116 182" fill="none" stroke="' + color + '" stroke-width="4"/>';
+  } else if (kind === "obtuse"){
+    pts = "42,182 312,182 96,82";
+  } else { /* acute */
+    pts = "56,182 296,182 158,38";
+  }
+  return '<svg viewBox="0 0 350 212" role="img" aria-label="ציור של משולש">' +
+    '<polygon points="' + pts + '" fill="#f3efff" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+    extra + '</svg>';
+}
+
+function numberLineSVG(){
+  return '<svg viewBox="0 0 360 120" role="img" aria-label="ציר מספרים בין 15,200 ל־17,000">' +
+    '<line x1="24" y1="58" x2="330" y2="58" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>' +
+    '<polygon points="330,48 350,58 330,68" fill="' + INK + '"/>' +
+    '<line x1="52" y1="40" x2="52" y2="76" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>' +
+    '<line x1="308" y1="40" x2="308" y2="76" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>' +
+    '<circle cx="180" cy="58" r="19" fill="#f59e0b" stroke="#ffffff" stroke-width="4"/>' +
+    '<text x="180" y="67" text-anchor="middle" font-size="24" font-weight="800" fill="#ffffff" font-family="Rubik,sans-serif">?</text>' +
+    '<text x="52" y="108" text-anchor="middle" font-size="20" font-weight="800" fill="' + INK + '" font-family="Rubik,sans-serif">15,200</text>' +
+    '<text x="308" y="108" text-anchor="middle" font-size="20" font-weight="800" fill="' + INK + '" font-family="Rubik,sans-serif">17,000</text>' +
+    '</svg>';
+}
+
+/* ================= the questions =================
+   Taken from the grade-4 mid-year review sheet (19 topics):
+   the sheet's own examples plus the same types with new numbers.
+   In multiple-choice questions the FIRST option is the correct one;
+   options are shuffled when a world starts.                      */
+
+var PINK = "#f472b6", PURPLE = "#7c3aed", BLUE = "#38bdf8";
+
+var NUMBERS = [
+  { t:"המבנה העשרוני",
+    q:"במספר " + M("340,572") + " — מהו ערך הספרה 4, מהו המספר הקודם ומהו המספר העוקב?",
+    o:[ "ערך ה־4 הוא " + M("40,000") + " · הקודם " + M("340,571") + " · העוקב " + M("340,573"),
+        "ערך ה־4 הוא " + M("4,000") + " · הקודם " + M("340,571") + " · העוקב " + M("340,573"),
+        "ערך ה־4 הוא " + M("40,000") + " · הקודם " + M("340,570") + " · העוקב " + M("340,574"),
+        "ערך ה־4 הוא " + M("400,000") + " · הקודם " + M("340,571") + " · העוקב " + M("340,573") ],
+    at:"ערך ה־4 הוא " + M("40,000") + ", הקודם " + M("340,571") + ", העוקב " + M("340,573"),
+    e:"הספרה 4 נמצאת במקום עשרות האלפים, לכן ערכה " + M("40,000") + ". המספר הקודם קטן ב־1, והמספר העוקב גדול ב־1." },
+
+  { t:"פירוק מספר",
+    q:"איזה פירוק לפי ערכי הספרות מתאים למספר " + M("340,572") + "?",
+    o:[ M("300,000 + 40,000 + 500 + 70 + 2"),
+        M("300,000 + 4,000 + 500 + 70 + 2"),
+        M("300,000 + 40,000 + 5,000 + 70 + 2"),
+        M("30,000 + 40,000 + 500 + 70 + 2") ],
+    at:M("300,000 + 40,000 + 500 + 70 + 2"),
+    e:"3 מאות אלפים, 4 עשרות אלפים, 5 מאות, 7 עשרות ו־2 יחידות. במקום האלפים יש 0, אז הוא לא מופיע בפירוק." },
+
+  { t:"השוואת מספרים",
+    q:"אילו ספרות אפשר לשים במקום הריבוע כדי שהאי־שוויון יהיה נכון?" + EQ("8,□42 &lt; 8,542"),
+    o:[ M("0, 1, 2, 3, 4"), M("0, 1, 2, 3, 4, 5"), M("5, 6, 7, 8, 9"), "רק הספרה 4" ],
+    at:M("0, 1, 2, 3, 4"),
+    e:"האלפים שווים, אז משווים את מקום המאות: צריך ספרה קטנה מ־5. אם נשים 5, שני המספרים יהיו שווים — וזה לא מתאים." },
+
+  { t:"שינוי ספרה",
+    q:"במספר " + M("4,305") + " החליפו את הספרה 0 בספרה 6. מה קרה למספר?",
+    o:[ "גדל ב־60", "קטן ב־60", "גדל ב־600", "גדל ב־6" ],
+    at:"המספר גדל ב־60",
+    e:"ה־0 נמצא במקום העשרות. 6 עשרות הן 60, אז המספר החדש הוא " + M("4,365") + " — גדול ב־60 מהמספר המקורי." },
+
+  { t:"סכום בתחום נתון",
+    q:"השלם מספר כך שהסכום יהיה גדול מ־" + M("4,000") + " וקטן מ־" + M("5,000") + ":" + EQ("2,380 + ____"),
+    range:[1621, 2619],
+    at:"למשל " + M("2,000") + " (כל מספר מ־" + M("1,621") + " עד " + M("2,619") + " מתאים)",
+    e:"כדי לעבור את " + M("4,000") + " צריך להוסיף יותר מ־" + M("1,620") + ", וכדי לא להגיע ל־" + M("5,000") + " צריך להוסיף פחות מ־" + M("2,620") + ". למשל: " + M("2,380 + 2,000 = 4,380") + " ✓" },
+
+  { t:"כפל בעשרות ובאלפים",
+    q:"פתור את שני התרגילים:" + EQ("40 × 60 &nbsp;&nbsp;·&nbsp;&nbsp; 7 × 2,000"),
+    o:[ M("2,400") + " ו־" + M("14,000"),
+        M("240") + " ו־" + M("14,000"),
+        M("2,400") + " ו־" + M("1,400"),
+        M("24,000") + " ו־" + M("14,000") ],
+    at:M("40 × 60 = 2,400") + " ו־" + M("7 × 2,000 = 14,000"),
+    e:M("4 × 6 = 24") + " ומוסיפים שני אפסים — " + M("2,400") + ". " + M("7 × 2 = 14") + " ומוסיפים שלושה אפסים — " + M("14,000") + "." },
+
+  { t:"ציר המספרים",
+    q:"כתוב מספר אחד שנמצא בין " + M("15,200") + " ל־" + M("17,000") + ".",
+    v:numberLineSVG(),
+    range:[15201, 16999],
+    at:"למשל " + M("16,000"),
+    e:"כל מספר שגדול מ־" + M("15,200") + " וקטן מ־" + M("17,000") + " מתאים — למשל " + M("16,000") + ", " + M("15,500") + " או " + M("16,750") + "." },
+
+  { t:"סדרות",
+    q:"מהם שני המספרים הבאים בסדרה?" + EQ("450, 470, 490, ____, ____"),
+    o:[ M("510, 530"), M("500, 510"), M("510, 520"), M("520, 550") ],
+    at:M("510, 530"),
+    e:"בכל פעם מדלגים ב־20: " + M("490 + 20 = 510") + ", ואחר כך " + M("510 + 20 = 530") + "." },
+
+  { t:"חיבור במאונך",
+    q:"פתור את התרגיל:" + EQ("5,436 + 3,287 = ____"),
+    n:8723,
+    at:M("8,723"),
+    e:"במאונך, מימין לשמאל ועם המרות: " + M("5,436 + 3,287 = 8,723") + ". בדיקה מהירה: " + M("5,436 + 3,000 = 8,436") + ", ועוד 287 זה " + M("8,723") + "." },
+
+  { t:"חיסור במאונך",
+    q:"פתור את התרגיל:" + EQ("7,324 − 2,856 = ____"),
+    n:4468,
+    at:M("4,468"),
+    e:M("7,324 − 2,856 = 4,468") + ". אפשר לבדוק בחיבור: " + M("4,468 + 2,856 = 7,324") + " ✓" },
+
+  { t:"סדר פעולות חשבון",
+    q:"פתור לפי סדר פעולות החשבון:" + EQ("8 + 36 ÷ (10 − 4) = ____"),
+    n:14,
+    at:"14",
+    e:"קודם סוגריים: " + M("10 − 4 = 6") + ". אחר כך חילוק: " + M("36 ÷ 6 = 6") + ". לבסוף חיבור: " + M("8 + 6 = 14") + "." },
+
+  { t:"מספרים חסרים",
+    q:"מהם שני המספרים החסרים?" + EQ("5,682 = 5,000 + ____ + 2") + EQ("____ − 1,600 = 450"),
+    o:[ M("680") + " ו־" + M("2,050"),
+        M("68") + " ו־" + M("2,050"),
+        M("680") + " ו־" + M("1,150"),
+        M("600") + " ו־" + M("2,050") ],
+    at:M("680") + " ו־" + M("2,050"),
+    e:"בתרגיל הראשון: " + M("5,682 − 5,002 = 680") + ". בשני, המספר שממנו מחסרים הוא " + M("450 + 1,600 = 2,050") + "." },
+
+  { t:"בעיה מילולית — פי כמה",
+    q:"📚 בספרייה יש 24 ספרי קריאה. מספר ספרי הקריאה גדול פי 3 ממספר ספרי המדע. כמה ספרים יש בסך הכול משני הסוגים?",
+    n:32,
+    at:"32 ספרים",
+    e:"קודם מוצאים את ספרי המדע: " + M("24 ÷ 3 = 8") + ". אחר כך מחברים: " + M("24 + 8 = 32") + " ספרים בסך הכול." },
+
+  { t:"תיקון טעות בחישוב",
+    q:"דנה רצתה לחבר " + M("3,450") + " ו־" + M("1,800") + ", אבל הקישה במחשבון " + M("3,450 + 1,500") + ". מה עליה לעשות כדי לתקן את הטעות?",
+    o:[ "להוסיף 300 לתוצאה", "לחסר 300 מהתוצאה", "להוסיף 30 לתוצאה", "להוסיף " + M("3,000") + " לתוצאה" ],
+    at:"להוסיף 300 לתוצאה",
+    e:M("1,500") + " קטן מ־" + M("1,800") + " ב־300, אז התוצאה יצאה קטנה ב־300. מוסיפים 300 — והטעות תוקנה!" }
+];
+
+var FRACTIONS = [
+  { t:"חלק מהשלם",
+    q:"איזה חלק מהמלבן צבוע?",
+    v:barSVG(5, 3, PINK),
+    o:[ "שלוש חמישיות " + F(3,5), "שתי חמישיות " + F(2,5),
+        "שלוש שמיניות " + F(3,8), "חמישית אחת " + F(1,5) ],
+    at:"שלוש חמישיות " + F(3,5),
+    e:"השלם חולק ל־5 חלקים שווים, ו־3 מהם צבועים — שלוש חמישיות " + F(3,5) + "." },
+
+  { t:"חלק מהשלם",
+    q:"איזה חלק מהעיגול צבוע?",
+    v:circleSVG(4, 1, PINK),
+    o:[ "רבע " + F(1,4), "חצי " + F(1,2), "שליש " + F(1,3), "שלושה רבעים " + F(3,4) ],
+    at:"רבע " + F(1,4),
+    e:"העיגול חולק ל־4 חלקים שווים ורק אחד מהם צבוע — זה רבע." },
+
+  { t:"חלק מהשלם",
+    q:"איזה חלק מהצורה צבוע?",
+    v:gridSVG(4, 2, 3, BLUE),
+    o:[ "שלוש שמיניות " + F(3,8), "חמש שמיניות " + F(5,8),
+        "שלושה רבעים " + F(3,4), "שמינית אחת " + F(1,8) ],
+    at:"שלוש שמיניות " + F(3,8),
+    e:"סופרים קודם את כל החלקים השווים: 8. צבועים 3 מהם — שלוש שמיניות." },
+
+  { t:"חלק מהשלם",
+    q:"המשולש חולק לארבעה משולשים שווים. איזה חלק ממנו צבוע?",
+    v:triangleFracSVG("#a78bfa"),
+    o:[ "שלושה רבעים " + F(3,4), "רבע " + F(1,4), "חצי " + F(1,2), "שלוש שמיניות " + F(3,8) ],
+    at:"שלושה רבעים " + F(3,4),
+    e:"יש 4 חלקים שווי שטח, ו־3 מהם צבועים — שלושה רבעים. הצורה שונה, אבל הרעיון אותו רעיון!" },
+
+  { t:"חלק מהשלם",
+    q:"איזה חלק מהמלבן צבוע?",
+    v:barSVG(5, 2, "#94a3b8"),
+    o:[ "שתי חמישיות " + F(2,5), "שלוש חמישיות " + F(3,5),
+        "שני רבעים " + F(2,4), "חמישית אחת " + F(1,5) ],
+    at:"שתי חמישיות " + F(2,5),
+    e:"5 חלקים שווים, 2 צבועים — שתי חמישיות " + F(2,5) + "." },
+
+  { t:"מוצאים את השבר",
+    q:"באיזו צורה צבועים שני שלישים " + F(2,3) + "?",
+    visualOptions:true,
+    o:[ barSVG(3, 2, PINK), barSVG(3, 1, PINK), barSVG(4, 2, PINK), barSVG(5, 2, PINK) ],
+    at:"הצורה שמחולקת ל־3 חלקים שווים, ו־2 מהם צבועים",
+    e:"שני שלישים " + F(2,3) + " פירושם: מחלקים את השלם ל־3 חלקים שווים וצובעים 2 מהם." },
+
+  { t:"חלקים שווי שטח",
+    q:"האם החלק הצבוע הוא שליש " + F(1,3) + " מהמלבן?",
+    v:unequalSVG(PINK),
+    o:[ "לא — כי החלקים אינם שווים זה לזה",
+        "כן — כי יש 3 חלקים",
+        "כן — כי חלק אחד צבוע",
+        "לא — כי מלבן אי אפשר לחלק לשלישים" ],
+    at:"לא, כי החלקים אינם שווים",
+    e:"שבר מתאר חלקים שווי שטח. כאן יש 3 חלקים, אבל הם לא שווים — אז החלק הצבוע הוא לא שליש." },
+
+  { t:"מונה ומכנה",
+    q:"בשבר " + F(3,5) + ", מה מראה המספר 5 (המכנה)?",
+    o:[ "לכמה חלקים שווים חילקנו את השלם",
+        "כמה חלקים צבענו",
+        "כמה שלמים יש לנו",
+        "כמה חלקים נשארו לא צבועים" ],
+    at:"לכמה חלקים שווים חילקנו את השלם",
+    e:"המכנה (למטה) אומר לכמה חלקים שווים חילקנו את השלם, והמונה (למעלה) אומר כמה חלקים לקחנו." },
+
+  { t:"חצי מעוגה",
+    q:"🍰 עוגה חולקה ל־8 חלקים שווים. כמה חלקים הם חצי עוגה?",
+    n:4,
+    at:"4 חלקים",
+    e:"חצי של 8 הוא 4, אז 4 חלקים מתוך 8 הם בדיוק חצי עוגה." },
+
+  { t:"השוואת שברים",
+    q:"דני אכל רבע עוגה, ורון אכל חצי מאותה עוגה. מי אכל חלק גדול יותר?",
+    v:'<div class="cakes"><figure>' + circleSVG(4, 1, "#fbbf24") + '<figcaption>דני</figcaption></figure>' +
+      '<figure>' + circleSVG(2, 1, "#fbbf24") + '<figcaption>רון</figcaption></figure></div>',
+    o:[ "רון — כי חצי גדול מרבע",
+        "דני — כי 4 גדול מ־2",
+        "שניהם אכלו אותו דבר",
+        "אי אפשר לדעת" ],
+    at:"רון, כי חצי גדול מרבע",
+    e:"כשמחלקים את אותה עוגה ל־2 חלקים, כל חלק גדול. כשמחלקים ל־4, כל חלק קטן יותר. לכן חצי גדול מרבע." },
+
+  { t:"השוואת שברים",
+    q:"מאותו שלם בדיוק — איזה שבר גדול יותר, " + F(1,3) + " או " + F(1,5) + "?",
+    o:[ "שליש " + F(1,3), "חמישית " + F(1,5), "הם שווים", "תלוי בצבע" ],
+    at:"שליש " + F(1,3),
+    e:"ככל שמחלקים את השלם ליותר חלקים, כל חלק קטן יותר. שליש גדול מחמישית." },
+
+  { t:"השוואת שברים",
+    q:"איזה שבר גדול יותר — " + F(2,7) + " או " + F(5,7) + "?",
+    o:[ "חמש שביעיות " + F(5,7), "שתי שביעיות " + F(2,7), "הם שווים", "אי אפשר להשוות" ],
+    at:"חמש שביעיות " + F(5,7),
+    e:"המכנה שווה, אז החלקים באותו גודל. 5 חלקים זה יותר מ־2 חלקים." },
+
+  { t:"מה נשאר?",
+    q:"🍕 פיצה חולקה ל־8 חלקים שווים. נועם אכל 3 חלקים. איזה חלק מהפיצה נשאר?",
+    o:[ "חמש שמיניות " + F(5,8), "שלוש שמיניות " + F(3,8),
+        "חצי " + F(1,2), "שמינית אחת " + F(1,8) ],
+    at:"חמש שמיניות " + F(5,8),
+    e:"היו 8 חלקים, נאכלו 3, נשארו 5 חלקים — חמש שמיניות " + F(5,8) + "." }
+];
+
+var SHAPES = [
+  { t:"אלכסונים",
+    q:"כמה אלכסונים מצוירים בריבוע?",
+    v:squareDiagSVG(true, PURPLE),
+    n:2,
+    at:"2 אלכסונים",
+    e:"אלכסון מחבר שני קודקודים שאינם סמוכים. בריבוע אפשר להעביר בדיוק 2 אלכסונים." },
+
+  { t:"צלע או אלכסון?",
+    q:"איך נקרא הקטע הצבוע בתוך הריבוע?",
+    v:squareDiagSVG(false, "#dc2626"),
+    o:[ "אלכסון", "צלע", "זווית", "קודקוד" ],
+    at:"אלכסון",
+    e:"הקטע מחבר שני קודקודים נגדיים, שאינם סמוכים — זה אלכסון. צלע מחברת קודקודים סמוכים." },
+
+  { t:"סוגי זוויות",
+    q:"איזו זווית מצוירת כאן?",
+    v:angleSVG("acute", PURPLE),
+    o:[ "זווית חדה", "זווית ישרה", "זווית קהה", "זווית שטוחה" ],
+    at:"זווית חדה",
+    e:"הזווית קטנה מזווית ישרה (מהפינה של דף) — לכן היא זווית חדה." },
+
+  { t:"סוגי זוויות",
+    q:"איזו זווית מצוירת כאן?",
+    v:angleSVG("right", PURPLE),
+    o:[ "זווית ישרה", "זווית חדה", "זווית קהה", "זווית שטוחה" ],
+    at:"זווית ישרה",
+    e:"זו בדיוק הפינה של דף או של ספר — זווית ישרה. הריבוע הקטן בפינה הוא הסימון שלה." },
+
+  { t:"סוגי זוויות",
+    q:"איזו זווית מצוירת כאן?",
+    v:angleSVG("obtuse", PURPLE),
+    o:[ "זווית קהה", "זווית חדה", "זווית ישרה", "זווית שטוחה" ],
+    at:"זווית קהה",
+    e:"הזווית פתוחה יותר מזווית ישרה — לכן היא זווית קהה." },
+
+  { t:"השוואת זוויות",
+    q:"איזה משפט נכון?",
+    o:[ "זווית חדה קטנה מזווית ישרה, וזווית קהה גדולה מזווית ישרה",
+        "זווית חדה גדולה מזווית ישרה, וזווית קהה קטנה ממנה",
+        "כל הזוויות שוות לזווית ישרה",
+        "זווית קהה היא הזווית הכי קטנה" ],
+    at:"חדה קטנה מישרה, וקהה גדולה מישרה",
+    e:"הזווית הישרה היא נקודת ההשוואה: חדה קטנה ממנה, קהה גדולה ממנה." },
+
+  { t:"צלעות מקבילות",
+    q:"כמה זוגות של צלעות מקבילות יש במלבן?",
+    v:rectangleSVG("parallel"),
+    n:2,
+    at:"2 זוגות",
+    e:"הצלעות הכחולות מקבילות זו לזו, וגם הצלעות הכתומות — ביחד 2 זוגות של צלעות מקבילות." },
+
+  { t:"צלעות מקבילות",
+    q:"מה נכון על שתי הצלעות האדומות בטרפז?",
+    v:trapezoidSVG(),
+    o:[ "הן מקבילות זו לזו", "הן שוות באורכן", "הן נפגשות בקודקוד", "הן אלכסונים" ],
+    at:"הן מקבילות זו לזו",
+    e:"בטרפז יש זוג אחד של צלעות מקבילות — שתי הצלעות האדומות. הן אף פעם לא ייפגשו, גם אם נאריך אותן." },
+
+  { t:"מיון משולשים לפי צלעות",
+    q:"כיצד נקרא משולש שאורכי צלעותיו הם 5 ס״מ, 5 ס״מ ו־8 ס״מ?",
+    o:[ "משולש שווה־שוקיים", "משולש שווה־צלעות", "משולש שונה־צלעות", "משולש ישר־זווית" ],
+    at:"משולש שווה־שוקיים",
+    e:"שתי צלעות שוות זו לזו (5 ו־5) והשלישית שונה — זה משולש שווה־שוקיים." },
+
+  { t:"מיון משולשים לפי צלעות",
+    q:"על כל צלעות המשולש יש סימון שווה. כיצד נקרא המשולש?",
+    v:triangleSVG("equilateral", PURPLE),
+    o:[ "משולש שווה־צלעות", "משולש שווה־שוקיים", "משולש שונה־צלעות", "משולש קהה־זווית" ],
+    at:"משולש שווה־צלעות",
+    e:"הסימונים השווים מראים שכל שלוש הצלעות שוות באורכן — משולש שווה־צלעות." },
+
+  { t:"מיון משולשים לפי צלעות",
+    q:"כיצד נקרא משולש שאורכי צלעותיו הם 4 ס״מ, 6 ס״מ ו־9 ס״מ?",
+    o:[ "משולש שונה־צלעות", "משולש שווה־שוקיים", "משולש שווה־צלעות", "משולש חד־זוויות" ],
+    at:"משולש שונה־צלעות",
+    e:"כל שלוש הצלעות שונות באורכן — משולש שונה־צלעות." },
+
+  { t:"מיון משולשים לפי זוויות",
+    q:"כיצד נקרא המשולש המצויר לפי זוויותיו?",
+    v:triangleSVG("acute", PURPLE),
+    o:[ "משולש חד־זוויות", "משולש ישר־זווית", "משולש קהה־זווית", "משולש שווה־צלעות" ],
+    at:"משולש חד־זוויות",
+    e:"כל שלוש הזוויות שלו חדות — קטנות מזווית ישרה. לכן הוא משולש חד־זוויות." },
+
+  { t:"מיון משולשים לפי זוויות",
+    q:"כיצד נקרא המשולש המצויר לפי זוויותיו?",
+    v:triangleSVG("right", PURPLE),
+    o:[ "משולש ישר־זווית", "משולש חד־זוויות", "משולש קהה־זווית", "משולש שונה־צלעות" ],
+    at:"משולש ישר־זווית",
+    e:"הריבוע הקטן בפינה מראה שיש לו זווית ישרה אחת — משולש ישר־זווית." },
+
+  { t:"מיון משולשים לפי זוויות",
+    q:"כיצד נקרא משולש שאחת מזוויותיו גדולה מזווית ישרה, כמו בציור?",
+    v:triangleSVG("obtuse", PURPLE),
+    o:[ "משולש קהה־זווית", "משולש חד־זוויות", "משולש ישר־זווית", "משולש שווה־שוקיים" ],
+    at:"משולש קהה־זווית",
+    e:"זווית שגדולה מזווית ישרה היא זווית קהה, ומשולש שיש לו זווית כזו נקרא משולש קהה־זווית." }
+];
+
+var MOCK = [
+  { t:"המבנה העשרוני",
+    q:"מהו ערך הספרה 2 במספר " + M("627,418") + "?",
+    n:20000,
+    at:M("20,000"),
+    e:"הספרה 2 נמצאת במקום עשרות האלפים, אז ערכה " + M("20,000") + "." },
+
+  { t:"חיסור במאונך",
+    q:"פתור את התרגיל:" + EQ("8,406 − 3,278 = ____"),
+    n:5128,
+    at:M("5,128"),
+    e:M("8,406 − 3,278 = 5,128") + ". בדיקה בחיבור: " + M("5,128 + 3,278 = 8,406") + " ✓" },
+
+  { t:"חיבור חכם",
+    q:"פתור את התרגיל:" + EQ("375 + 4,625 + 8 = ____"),
+    n:5008,
+    at:M("5,008"),
+    e:"טריק: " + M("375 + 4,625 = 5,000") + " בדיוק! ועוד 8 זה " + M("5,008") + "." },
+
+  { t:"כפל בעשרות",
+    q:"פתור את התרגיל:" + EQ("60 × 80 = ____"),
+    n:4800,
+    at:M("4,800"),
+    e:M("6 × 8 = 48") + ", ומוסיפים שני אפסים — " + M("4,800") + "." },
+
+  { t:"השוואת מספרים",
+    q:"אילו ספרות אפשר לשים במקום הריבוע כדי שהאי־שוויון יהיה נכון?" + EQ("6,□35 &gt; 6,735"),
+    o:[ "8 או 9", "7, 8 או 9", M("0, 1, 2, 3, 4, 5, 6"), "רק 9" ],
+    at:"8 או 9",
+    e:"משווים את מקום המאות: צריך ספרה גדולה מ־7. אם נשים 7, המספרים יהיו שווים." },
+
+  { t:"סדרות",
+    q:"מהם שני המספרים הבאים בסדרה?" + EQ("1,250, 1,350, 1,450, ____, ____"),
+    o:[ M("1,550, 1,650"), M("1,500, 1,550"), M("1,550, 1,600"), M("1,650, 1,850") ],
+    at:M("1,550, 1,650"),
+    e:"בכל פעם מדלגים ב־100: " + M("1,450 + 100 = 1,550") + ", ואחר כך " + M("1,650") + "." },
+
+  { t:"סדר פעולות חשבון",
+    q:"פתור לפי סדר פעולות החשבון:" + EQ("(18 + 6) ÷ 4 + 7 = ____"),
+    n:13,
+    at:"13",
+    e:"קודם סוגריים: " + M("18 + 6 = 24") + ". אחר כך חילוק: " + M("24 ÷ 4 = 6") + ". לבסוף: " + M("6 + 7 = 13") + "." },
+
+  { t:"בעיה מילולית — פי כמה",
+    q:"🏀 באולם הספורט יש 9 כדורי כדורסל. כדורי הטניס רבים פי 4 מכדורי הכדורסל. כמה כדורים יש בסך הכול?",
+    n:45,
+    at:"45 כדורים",
+    e:"כדורי טניס: " + M("9 × 4 = 36") + ". ביחד: " + M("36 + 9 = 45") + " כדורים." },
+
+  { t:"תיקון טעות בחישוב",
+    q:"נועם רצה לחבר " + M("4,650") + " ו־" + M("1,300") + ", אבל הקיש במחשבון " + M("4,650 + 1,600") + ". איך מתקנים את הטעות?",
+    o:[ "מחסרים 300 מהתוצאה", "מוסיפים 300 לתוצאה", "מחסרים 30 מהתוצאה", "מוסיפים " + M("1,300") + " לתוצאה" ],
+    at:"מחסרים 300 מהתוצאה",
+    e:M("1,600") + " גדול מ־" + M("1,300") + " ב־300, אז התוצאה יצאה גדולה ב־300. מחסרים 300 — מתוקן!" },
+
+  { t:"חלק מהשלם",
+    q:"איזה חלק מהמלבן צבוע?",
+    v:barSVG(6, 4, "#fbbf24"),
+    o:[ "ארבע שישיות " + F(4,6), "שתי שישיות " + F(2,6),
+        "ארבע שמיניות " + F(4,8), "שישית אחת " + F(1,6) ],
+    at:"ארבע שישיות " + F(4,6),
+    e:"6 חלקים שווים, 4 צבועים — ארבע שישיות " + F(4,6) + "." },
+
+  { t:"השוואת שברים",
+    q:"מאותה עוגה בדיוק — מה גדול יותר, רבע " + F(1,4) + " או שישית " + F(1,6) + "?",
+    o:[ "רבע " + F(1,4), "שישית " + F(1,6), "הם שווים", "אי אפשר לדעת" ],
+    at:"רבע " + F(1,4),
+    e:"ככל שמחלקים ליותר חלקים, כל חלק קטן יותר. רבע גדול משישית." },
+
+  { t:"מה נשאר?",
+    q:"🎨 סרט חולק ל־7 חלקים שווים, וצבעו 2 מהם. איזה חלק מהסרט לא צבוע?",
+    o:[ "חמש שביעיות " + F(5,7), "שתי שביעיות " + F(2,7),
+        "חצי " + F(1,2), "שביעית אחת " + F(1,7) ],
+    at:"חמש שביעיות " + F(5,7),
+    e:"היו 7 חלקים, צבעו 2, נשארו 5 לא צבועים — חמש שביעיות." },
+
+  { t:"סוגי זוויות",
+    q:"איזו זווית מצוירת כאן?",
+    v:angleSVG("obtuse", "#d97706"),
+    o:[ "זווית קהה", "זווית חדה", "זווית ישרה", "זווית שטוחה" ],
+    at:"זווית קהה",
+    e:"הזווית פתוחה יותר מזווית ישרה — זו זווית קהה." },
+
+  { t:"מיון משולשים",
+    q:"כיצד נקרא המשולש המצויר לפי זוויותיו?",
+    v:triangleSVG("right", "#d97706"),
+    o:[ "משולש ישר־זווית", "משולש קהה־זווית", "משולש חד־זוויות", "משולש שווה־צלעות" ],
+    at:"משולש ישר־זווית",
+    e:"הריבוע הקטן מסמן זווית ישרה — משולש ישר־זווית." },
+
+  { t:"אלכסונים",
+    q:"כמה אלכסונים אפשר להעביר במלבן?",
+    v:rectangleSVG("diagonals"),
+    n:2,
+    at:"2 אלכסונים",
+    e:"כמו בריבוע, גם במלבן יש 2 אלכסונים — כל אחד מחבר שני קודקודים נגדיים." }
+];
+
+var WORLDS = [
+  { id:"numbers",   emoji:"🔢", name:"עולם המספרים",
+    desc:"מספרים גדולים, סדרות, ארבע פעולות חשבון ובעיות מילוליות",
+    accent:"#2563eb", soft:"#e3eefe", questions:NUMBERS },
+  { id:"fractions", emoji:"🍰", name:"עולם השברים",
+    desc:"חלקים מהשלם, צורות צבועות והשוואת שברים",
+    accent:"#db2777", soft:"#fde7f1", questions:FRACTIONS },
+  { id:"shapes",    emoji:"📐", name:"עולם הצורות",
+    desc:"אלכסונים, זוויות, צלעות מקבילות ומיון משולשים",
+    accent:"#7c3aed", soft:"#efe8fe", questions:SHAPES },
+  { id:"mock",      emoji:"🏆", name:"מבחן מדומה",
+    desc:"שאלות מכל הנושאים ביחד — כמו במבחן האמיתי!",
+    accent:"#d97706", soft:"#fdf0dc", questions:MOCK }
+];
+
+var PRAISE = [
+  "כל הכבוד, נועם! 🎉", "בול! אתה אלוף ⭐", "מצוין! בדיוק ככה 🚀",
+  "וואו, תשובה מושלמת! 🌟", "יש! פתרת את זה כמו גדול 💪", "נהדר! ממשיכים ככה 🎈"
+];
+
+/* ================= game state ================= */
+
+/* Game progression, saved on this device: coins, and per-stage completion,
+   best score, stars, which questions already paid out coins (so replaying
+   the same correct answers cannot farm more), and the perfect bonus.
+   On GitHub Pages this survives closing and reopening the site. */
+var STORAGE_KEY = "noam-math-progress-v1";
+function loadState(){
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      var saved = JSON.parse(raw);
+      if (saved && typeof saved === "object") {
+        return {
+          coins: (typeof saved.coins === "number" && saved.coins >= 0) ? saved.coins : 0,
+          progress: (saved.progress && typeof saved.progress === "object") ? saved.progress : {}
+        };
+      }
+    }
+  } catch (e) { /* storage unavailable: play without saving */ }
+  return { coins: 0, progress: {} };
+}
+var savedState = loadState();
+var coins = savedState.coins;
+var progress = savedState.progress;   /* world id -> stage progress, see getProgress */
+function saveState(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ coins: coins, progress: progress }));
+  } catch (e) { /* storage unavailable: keep playing for this visit */ }
+}
+var world = null, deck = [], idx = 0, score = 0, mistakes = [], answered = false;
+var runCoins = 0;           /* coins earned in the current run */
+
+var COINS_PER_QUESTION = 10;
+var PERFECT_BONUS = 20;
+
+function getProgress(w){
+  if (!progress[w.id]){
+    progress[w.id] = {
+      completed:false, bestScore:0, total:w.questions.length,
+      stars:0, earned:{}, perfectBonus:false
+    };
+  }
+  return progress[w.id];
+}
+
+function isUnlocked(stageIndex){
+  /* stage 1 is always open; finishing a stage (any score) opens the next */
+  return stageIndex === 0 || getProgress(WORLDS[stageIndex - 1]).completed;
+}
+
+function starsFor(s, total){
+  var pct = total ? s / total : 0;
+  return pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : 1;
+}
+
+function starsHTML(n){
+  return "⭐".repeat(n) +
+    '<span style="opacity:.25">' + "⭐".repeat(3 - n) + '</span>';
+}
+
+var $ = function(id){ return document.getElementById(id); };
+
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function show(id){
+  ["home","quiz","results"].forEach(function(s){ $(s).hidden = (s !== id); });
+  window.scrollTo(0, 0);
+}
+
+/* ================= home ================= */
+
+function renderHome(){
+  var completedCount = WORLDS.filter(function(w){ return getProgress(w).completed; }).length;
+  $("wallet").innerHTML =
+    '<div class="wallet-top">' +
+      '<span class="wallet-coins">🪙 ' + coins + ' מטבעות</span>' +
+      '<span class="wallet-progress">🗺️ ' + completedCount + ' מתוך ' + WORLDS.length + ' שלבים הושלמו</span>' +
+    '</div>' +
+    '<p class="wallet-rule">' + COINS_PER_QUESTION +
+      ' מטבעות על כל שאלה שפותרים נכון בפעם הראשונה · בונוס ' + PERFECT_BONUS +
+      ' מטבעות על שלב מושלם</p>';
+
+  var box = $("worlds");
+  box.innerHTML = "";
+  WORLDS.forEach(function(w, i){
+    var p = getProgress(w);
+    var unlocked = isUnlocked(i);
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "world-card" + (unlocked ? "" : " locked");
+    b.style.setProperty("--accent", w.accent);
+    b.style.setProperty("--accent-soft", w.soft);
+    if (!unlocked){
+      b.disabled = true;
+      b.setAttribute("aria-label",
+        "שלב " + (i + 1) + ", " + w.name + ", נעול. סיים את שלב " + i + " כדי לפתוח");
+    } else if (p.completed){
+      b.setAttribute("aria-label",
+        "שלב " + (i + 1) + ", " + w.name + ", הושלם. שיא " + p.bestScore +
+        " מתוך " + p.total + ", " + p.stars + " כוכבים מתוך 3");
+    } else {
+      b.setAttribute("aria-label",
+        "שלב " + (i + 1) + ", " + w.name + " — " + w.questions.length + " שאלות");
+    }
+
+    var meta;
+    if (!unlocked){
+      meta = '<span class="lock-pill">🔒 נעול</span>' +
+             '<span class="lock-hint">סיים את שלב ' + i + ' כדי לפתוח</span>';
+    } else if (p.completed){
+      meta = '<span class="stage-stars" aria-hidden="true">' + starsHTML(p.stars) + '</span>' +
+             '<span class="done-pill">✅ הושלם · שיא: ' + p.bestScore + ' מתוך ' + p.total + '</span>' +
+             '<span class="start-pill">משחקים שוב!</span>';
+    } else {
+      meta = '<span class="count-pill">' + w.questions.length + ' שאלות</span>' +
+             '<span class="start-pill">מתחילים!</span>';
+    }
+
+    b.innerHTML =
+      '<span class="stage-badge">שלב ' + (i + 1) + (unlocked ? "" : " 🔒") + '</span>' +
+      '<span class="world-emoji" aria-hidden="true">' + w.emoji + '</span>' +
+      '<span class="world-name">' + w.name + '</span>' +
+      '<span class="world-desc">' + w.desc + '</span>' +
+      '<span class="world-meta">' + meta + '</span>';
+    if (unlocked) b.addEventListener("click", function(){ startWorld(w); });
+    box.appendChild(b);
+  });
+}
+
+/* ================= quiz ================= */
+
+function startWorld(w){
+  var stageIndex = WORLDS.indexOf(w);
+  if (!isUnlocked(stageIndex)) return;
+  world = w; idx = 0; score = 0; mistakes = []; runCoins = 0;
+  deck = w.questions.map(function(q){
+    var copy = {};
+    for (var k in q) copy[k] = q[k];
+    if (q.o){
+      copy.options = shuffle(q.o.map(function(text, i){
+        return { html:text, correct:i === 0 };
+      }));
+    }
+    return copy;
+  });
+  var quiz = $("quiz");
+  quiz.style.setProperty("--accent", w.accent);
+  quiz.style.setProperty("--accent-soft", w.soft);
+  $("quizTitle").textContent = "שלב " + (stageIndex + 1) + " · " + w.emoji + " " + w.name;
+  $("coinsPill").textContent = "🪙 " + coins;
+  show("quiz");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+  var q = deck[idx];
+  $("coinsPill").textContent = "🪙 " + coins;
+  $("starsPill").textContent = "⭐ " + score;
+  $("progressLabel").textContent = "שאלה " + (idx + 1) + " מתוך " + deck.length;
+  $("progressFill").style.width = (idx / deck.length * 100) + "%";
+  $("progressBar").setAttribute("aria-valuenow", idx);
+  $("progressBar").setAttribute("aria-valuemax", deck.length);
+
+  var html = '<span class="topic-pill">' + q.t + '</span>' +
+             '<p class="q-text">' + q.q + '</p>';
+  if (q.v) html += '<div class="visual">' + q.v + '</div>';
+
+  if (q.options){
+    html += '<div class="options' + (q.visualOptions ? " visual-options" : "") + '" id="options"></div>';
+  } else {
+    html += '<form class="answer-row" id="answerForm">' +
+              '<input class="answer-input" id="answerInput" type="text" inputmode="numeric" ' +
+                     'autocomplete="off" aria-label="התשובה שלך" placeholder="?" />' +
+              '<button type="submit" class="check-btn">בדיקה ✓</button>' +
+            '</form><p class="nudge" id="nudge" hidden></p>';
+  }
+  html += '<div id="feedbackBox" aria-live="polite"></div>';
+  $("qCard").innerHTML = html;
+
+  if (q.options){
+    var box = $("options");
+    q.options.forEach(function(opt){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "option";
+      b.innerHTML = opt.html;
+      b.addEventListener("click", function(){ answerMC(q, opt, b); });
+      box.appendChild(b);
+    });
+  } else {
+    $("answerForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      answerNumeric(q);
+    });
+    /* no autofocus on touch screens: it would pop the keyboard over the question */
+    if (window.matchMedia("(hover: hover)").matches) $("answerInput").focus();
+  }
+  window.scrollTo(0, 0);
+}
+
+function answerMC(q, opt, btn){
+  if (answered) return;
+  answered = true;
+  var buttons = $("options").querySelectorAll(".option");
+  buttons.forEach(function(b, i){
+    b.disabled = true;
+    if (q.options[i].correct){
+      b.classList.add("correct");
+      if (!q.visualOptions) b.innerHTML += ' <span class="mark">✅</span>';
+    }
+  });
+  if (!opt.correct) btn.classList.add("wrong");
+  finishQuestion(q, opt.correct);
+}
+
+function answerNumeric(q){
+  if (answered) return;
+  var input = $("answerInput");
+  var raw = input.value.replace(/[,\s]/g, "");
+  var nudge = $("nudge");
+  if (!/^\d+$/.test(raw)){
+    nudge.textContent = raw === "" ? "כתוב קודם תשובה במספרים 🙂"
+                                    : "אפשר לכתוב רק ספרות, למשל 4,380 🙂";
+    nudge.hidden = false;
+    input.focus();
+    return;
+  }
+  nudge.hidden = true;
+  answered = true;
+  var value = parseInt(raw, 10);
+  var ok = q.range ? (value >= q.range[0] && value <= q.range[1]) : (value === q.n);
+  input.disabled = true;
+  input.classList.add(ok ? "correct" : "wrong");
+  $("answerForm").querySelector(".check-btn").disabled = true;
+  finishQuestion(q, ok);
+}
+
+function finishQuestion(q, ok){
+  var coinAward = 0;
+  if (ok){
+    score++;
+    $("starsPill").textContent = "⭐ " + score;
+    /* each question pays out once: replaying answers Noam already got
+       right earns stars and practice, but no new coins */
+    var p = getProgress(world);
+    if (!p.earned[idx]){
+      p.earned[idx] = true;
+      coinAward = COINS_PER_QUESTION;
+      coins += coinAward;
+      runCoins += coinAward;
+      var pill = $("coinsPill");
+      pill.textContent = "🪙 " + coins;
+      pill.classList.remove("pulse");
+      void pill.offsetWidth;   /* restart the pulse animation */
+      pill.classList.add("pulse");
+      saveState();
+    }
+  } else {
+    mistakes.push(q);
+  }
+  $("progressFill").style.width = ((idx + 1) / deck.length * 100) + "%";
+
+  var last = idx === deck.length - 1;
+  var title = ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)]
+                 : "כמעט! בוא נראה יחד 💡";
+  var coinHTML = "";
+  if (coinAward){
+    coinHTML = '<div class="coin-reward"><span class="coin-icon" aria-hidden="true">🪙</span> +' +
+               coinAward + ' מטבעות!</div>';
+  } else if (ok){
+    coinHTML = '<p class="coin-note">🪙 על השאלה הזו כבר קיבלת מטבעות — שאלות שטרם פתרת נכון ייתנו עוד.</p>';
+  }
+  $("feedbackBox").innerHTML =
+    '<div class="feedback ' + (ok ? "good" : "bad") + '">' +
+      '<h3>' + title + '</h3>' +
+      coinHTML +
+      (ok ? "" : '<p class="right-answer">התשובה הנכונה: ' + q.at + '</p>') +
+      '<p>' + q.e + '</p>' +
+    '</div>' +
+    '<div class="next-row"><button type="button" class="next-btn" id="nextBtn">' +
+      (last ? "לראות את התוצאות 🏆" : "לשאלה הבאה ←") +
+    '</button></div>';
+
+  $("nextBtn").addEventListener("click", function(){
+    if (last) renderResults();
+    else { idx++; renderQuestion(); }
+  });
+  $("nextBtn").focus({ preventScroll:true });
+  $("feedbackBox").scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+/* ================= results ================= */
+
+function plainText(html){
+  var d = document.createElement("div");
+  d.innerHTML = html;
+  return d.textContent.replace(/\s+/g, " ").trim();
+}
+
+function renderResults(){
+  var total = deck.length;
+  var stageIndex = WORLDS.indexOf(world);
+  var p = getProgress(world);
+  var wasCompleted = p.completed;
+  p.completed = true;                       /* any score opens the next stage */
+  if (score > p.bestScore) p.bestScore = score;
+  p.total = total;
+  p.stars = starsFor(p.bestScore, total);
+
+  var bonus = 0;
+  if (score === total && !p.perfectBonus){
+    p.perfectBonus = true;                  /* the perfect bonus pays out once */
+    bonus = PERFECT_BONUS;
+    coins += bonus;
+    runCoins += bonus;
+  }
+  saveState();
+  var nextWorld = WORLDS[stageIndex + 1] || null;
+  var justUnlocked = !wasCompleted && nextWorld;
+
+  var pct = score / total;
+  var stars = starsFor(score, total);
+  var emoji, title, msg;
+  if (pct === 1){
+    emoji = "🏆"; title = "מושלם, נועם! הכול נכון!";
+    msg = "פתרת את כל השאלות בלי טעות אחת. ככה בדיוק ניגשים למבחן ביום שני!";
+  } else if (pct >= 0.75){
+    emoji = "🌟"; title = "עבודה מצוינת, נועם!";
+    msg = "אתה ממש מוכן. הצצה קטנה בשאלות שפספסת — ואתה מסודר לגמרי.";
+  } else if (pct >= 0.5){
+    emoji = "💪"; title = "כל הכבוד על המאמץ!";
+    msg = "התקדמת יפה. שווה לעבור על השאלות שלמטה ולשחק עוד סיבוב — בכל סיבוב זה נהיה קל יותר.";
+  } else {
+    emoji = "🌱"; title = "התחלה טובה, נועם!";
+    msg = "כל אלוף מתחיל בתרגול. נעבור יחד על ההסברים שלמטה וננסה שוב — אתה תראה שיפור מהר.";
+  }
+
+  var res = $("results");
+  res.style.setProperty("--accent", world.accent);
+  res.style.setProperty("--accent-soft", world.soft);
+
+  var coinsLine = runCoins > 0
+    ? "🪙 הרווחת " + runCoins + " מטבעות בשלב הזה" +
+      (bonus ? " — כולל בונוס " + bonus + " על שלב מושלם! 🎉" : "") +
+      "<br />יש לך עכשיו " + coins + " מטבעות"
+    : "🪙 לא נוספו מטבעות חדשים הפעם — מטבעות מקבלים על שאלות שפותרים נכון בפעם הראשונה." +
+      "<br />יש לך " + coins + " מטבעות";
+
+  var unlockHTML = "";
+  if (justUnlocked){
+    unlockHTML = '<div class="unlock-banner">🔓 שלב ' + (stageIndex + 2) + ' נפתח: ' +
+                 nextWorld.emoji + " " + nextWorld.name + "!</div>";
+  } else if (!wasCompleted && !nextWorld){
+    unlockHTML = '<div class="unlock-banner">🏁 סיימת את כל ארבעת השלבים, נועם!</div>';
+  }
+
+  var html =
+    '<div class="results-emoji" aria-hidden="true">' + emoji + '</div>' +
+    '<h2>' + title + '</h2>' +
+    '<div class="big-stars" aria-label="' + stars + ' כוכבים מתוך 3">' + starsHTML(stars) + '</div>' +
+    '<p class="score-line">שלב ' + (stageIndex + 1) + " · " + world.emoji + " " + world.name +
+      " · " + score + " מתוך " + total + " תשובות נכונות</p>" +
+    '<p class="results-msg">' + msg + '</p>' +
+    '<div class="coins-summary">' + coinsLine + '</div>' +
+    unlockHTML +
+    '<div class="results-actions">' +
+      (nextWorld
+        ? '<button type="button" class="big-btn" id="nextStageBtn">לשלב ' + (stageIndex + 2) + ' ←</button>' +
+          '<button type="button" class="ghost-btn" id="retryBtn">🔁 לשחק שוב</button>'
+        : '<button type="button" class="big-btn" id="retryBtn">🔁 לשחק שוב</button>') +
+      '<button type="button" class="ghost-btn" id="homeBtn">🗺️ חזרה למפה</button>' +
+    '</div>';
+
+  if (mistakes.length){
+    html += '<div class="review"><h3>🔍 שווה לחזור על אלה</h3><ul>';
+    mistakes.forEach(function(q){
+      html += '<li><span class="r-topic">' + q.t + ':</span> ' + plainText(q.q) +
+              '<br /><span class="r-answer">התשובה: ' + q.at + '</span><br />' + q.e + '</li>';
+    });
+    html += '</ul></div>';
+  }
+
+  $("resultsCard").innerHTML = html;
+  show("results");
+  if (nextWorld){
+    $("nextStageBtn").addEventListener("click", function(){ startWorld(nextWorld); });
+  }
+  $("retryBtn").addEventListener("click", function(){ startWorld(world); });
+  $("homeBtn").addEventListener("click", function(){ renderHome(); show("home"); });
+  if (pct >= 0.5) confetti();
+}
+
+function confetti(){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var box = document.createElement("div");
+  box.className = "confetti";
+  box.setAttribute("aria-hidden", "true");
+  var colors = ["#f59e0b","#db2777","#2563eb","#16a34a","#7c3aed","#38bdf8"];
+  for (var i = 0; i < 70; i++){
+    var p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "%";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+    p.style.animationDelay = (Math.random() * 0.7) + "s";
+    if (i % 3 === 0) p.style.borderRadius = "50%";
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){ box.remove(); }, 5200);
+}
+
+$("backBtn").addEventListener("click", function(){ renderHome(); show("home"); });
+
+$("resetBtn").addEventListener("click", function(){
+  $("resetConfirm").hidden = false;
+  $("resetNo").focus();
+});
+$("resetNo").addEventListener("click", function(){
+  $("resetConfirm").hidden = true;
+  $("resetBtn").focus();
+});
+$("resetYes").addEventListener("click", function(){
+  coins = 0;
+  progress = {};
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  world = null; deck = []; idx = 0; score = 0; mistakes = []; runCoins = 0;
+  $("resetConfirm").hidden = true;
+  renderHome();
+  show("home");
+});
+
+renderHome();
+</script>
+</body>
+</html>
